@@ -1,0 +1,10 @@
+{
+  "lead": "jojo-gpt",
+  "goal": "Check a fare for positive integer trip lengths. The first three stops cost 2 yuan. Each additional two stops or fraction thereof cost 1 yuan.",
+  "tasks": [
+    {"id": "formula", "title": "推导票价公式", "role": "design", "relation": "same", "brief": "Derive the formula and compute fares for 3, 4, 5 and 6 stops."},
+    {"id": "cases", "title": "构造边界样例", "role": "verify", "relation": "new-vendor", "brief": "Independently construct boundary cases and compute expected fares."},
+    {"id": "audit", "title": "交叉验算", "role": "review", "relation": "new-family", "needs": ["formula", "cases"], "brief": "Verify both answers independently and identify the smallest counterexample if they disagree."},
+    {"id": "explain", "title": "整理验算结论", "role": "write", "relation": "new-both", "needs": ["audit"], "brief": "Explain the result to a beginner, including how a partial pair of stops is charged."}
+  ]
+}

@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { test } from "node:test";
+import { viewer } from "../codexpp-swarm-view/backend.mjs";
+
+test("index events, summary reuse, atomic replacement and thread isolation", async t => {
+  const root = await mkdtemp(join(tmpdir(), "subswarm-test-"));
+  const threadId = randomUUID(), other = randomUUID();
+  const runs = join(root, "runs"), refs = join(runs, ".threads", threadId);
+  const dir = join(runs, "sample");
+  let resolve;
+  const event = new Promise(done => { resolve = done; });
+  const api = viewer(root, (name, payload) => resolve({ name, payload }));
+  t.after(async () => {
+    await api.snapshot({ threadId: "" });
+    await rm(root, { recursive: true, force: true });
+  });
+  const read = () => api.snapshot({ threadId });
+  assert.deepEqual(await read(), { watching: false, runs: [] });
+  await mkdir(refs, { recursive: true });
+  await mkdir(dir);
+  assert.deepEqual(await read(), { watching: true, runs: [] });
+  const task = { id: "task", title: "example", status: "running", needs: [], brief: "private" };
+  const board = { run: "sample", parentThread: threadId, mode: "live", status: "running",
+    goal: "private", tasks: { task } };
+  const save = async () => {
+    await writeFile(join(dir, "board.tmp"), JSON.stringify(board));
+    await rename(join(dir, "board.tmp"), join(dir, "board.json"));
+  };
+  await save();
+  await writeFile(join(refs, "sample.ref"), "");
+  const timeout = setTimeout(() => resolve(null), 3000);
+  const notice = await event;
+  clearTimeout(timeout);
+  assert.deepEqual(notice, { name: "batch", payload: {} });
+  const a = await read();
+  assert.equal(a.runs[0].tasks[0].status, "running");
+  assert.equal(a.runs[0], (await read()).runs[0]);
+  assert.equal(await api.result({ threadId, run: "sample", task: "task" }), null);
+  board.status = task.status = "completed";
+  task.answer = "private";
+  task.receipt = { model: "test", requests: ["private"] };
+  await save();
+  const b = await read();
+  assert.notEqual(a.runs[0], b.runs[0]);
+  assert.equal(b.runs[0].tasks[0].status, "completed");
+  assert.doesNotMatch(JSON.stringify(b), /private/);
+  assert.equal((await api.result({ threadId, run: "sample", task: "task" })).answer, "private");
+  await mkdir(join(runs, ".threads", other));
+  await writeFile(join(runs, ".threads", other, "sample.ref"), "");
+  assert.deepEqual((await api.snapshot({ threadId: other })).runs, []);
+  assert.equal(await api.result({ threadId: other, run: "sample", task: "task" }), null);
+  assert.equal((await read()).runs.length, 1);
+  await rm(join(refs, "sample.ref"));
+  assert.equal((await read()).runs.length, 0);
+  assert.deepEqual((await api.snapshot({ threadId: "../sample" })).runs, []);
+});

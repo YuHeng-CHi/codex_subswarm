@@ -1,0 +1,19 @@
+{
+  "lead": "relay-main",
+  "goal": "Design a read-only task indicator. Two concurrent requests may use one provider. Pending jobs and local simulations must not count as live requests. Return concise English findings.",
+  "tasks": [
+    {
+      "id": "design", "title": "设计并发状态判定", "role": "design", "target": "jojo-claude",
+      "brief": "Specify an invariant for counting active requests and grouping provider brands. Include a missing-data policy and a minimal example."
+    },
+    {
+      "id": "cases", "title": "独立构造边界用例", "role": "verify", "target": "jojo-gpt",
+      "brief": "Independently propose test inputs and expected counts for duplicate events, session switches, gateway outages and completion."
+    },
+    {
+      "id": "audit", "title": "核对反例与验收标准", "role": "review", "target": "jojo-claude",
+      "needs": ["design", "cases"],
+      "brief": "Apply the cases to the design. Report the smallest mismatch, a corrected rule and what still needs runtime verification. Do not claim to run tests."
+    }
+  ]
+}

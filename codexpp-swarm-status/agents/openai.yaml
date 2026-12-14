@@ -1,0 +1,4 @@
+interface:
+  display_name: "蜂群任务状态"
+  short_description: "只读查询当前对话的并行模型、交接、网关回执和过期任务，不启动子任务"
+  default_prompt: "用 $codexpp-swarm-status 查看本对话当前有哪些供应商和模型在并行，哪些任务已核验。"

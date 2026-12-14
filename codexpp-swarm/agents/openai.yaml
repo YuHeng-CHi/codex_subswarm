@@ -1,0 +1,4 @@
+interface:
+  display_name: "CodeXPP 多模型蜂群"
+  short_description: "让 Codex 主模型规划角色，按指定供应商分派子任务并核验路由"
+  default_prompt: "使用 $codexpp-swarm 自动分工，优先 JOJO，关键设计交给 Opus 5.5，先展示路由和依赖，再按授权范围执行并验收。"

@@ -1,0 +1,32 @@
+{
+  "jojo-gpt": {
+    "vendor": "jojo",
+    "family": "gpt",
+    "model": "jojo-code-·-codex-gpt/gpt-6.2-sol",
+    "roles": ["design", "implement", "verify"]
+  },
+  "jojo-claude": {
+    "vendor": "jojo",
+    "family": "claude",
+    "model": "jojo-code-·-code-anthropic/claude-opus-5-5",
+    "roles": ["review", "design", "write"]
+  },
+  "relay-gpt": {
+    "vendor": "relay",
+    "family": "gpt",
+    "model": "relaycore-gpt/gpt-6.2-sol",
+    "roles": ["verify", "implement", "review"]
+  },
+  "relay-gemini": {
+    "vendor": "relay",
+    "family": "gemini",
+    "model": "relaycore/gemini-4-carbon",
+    "roles": ["research", "write", "review"]
+  },
+  "relay-main": {
+    "vendor": "relay",
+    "family": "gpt",
+    "model": "relaycore-gpt/gpt-6.3-astra",
+    "roles": ["design", "review", "verify"]
+  }
+}
